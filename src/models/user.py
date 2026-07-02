@@ -4,9 +4,12 @@ from dataclasses import dataclass, field
 from datetime import datetime
 from typing import List, Optional
 
+from src.models.base import SerializableDataclass
+from src.utils.collections import UniqueList
+
 
 @dataclass
-class User:
+class User(SerializableDataclass):
     """User data model."""
 
     username: str
@@ -29,17 +32,15 @@ class User:
 
     def add_role(self, role: str) -> None:
         """Add a role to the user."""
-        if role not in self.roles:
-            self.roles.append(role)
+        UniqueList.add(self.roles, role)
 
     def remove_role(self, role: str) -> None:
         """Remove a role from the user."""
-        if role in self.roles:
-            self.roles.remove(role)
+        UniqueList.remove(self.roles, role)
 
     def has_role(self, role: str) -> bool:
         """Check if user has a specific role."""
-        return role in self.roles
+        return UniqueList.contains(self.roles, role)
 
     def deactivate(self) -> None:
         """Deactivate user account."""
@@ -48,14 +49,3 @@ class User:
     def activate(self) -> None:
         """Activate user account."""
         self.is_active = True
-
-    def to_dict(self) -> dict:
-        """Convert user to dictionary representation."""
-        return {
-            "username": self.username,
-            "email": self.email,
-            "created_at": self.created_at.isoformat(),
-            "is_active": self.is_active,
-            "roles": self.roles,
-            "bio": self.bio,
-        }

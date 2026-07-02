@@ -3,6 +3,7 @@
 from typing import Dict, List, Optional
 
 from src.models.product import Product
+from src.services.filters import filter_items
 
 
 class InventoryService:
@@ -43,19 +44,19 @@ class InventoryService:
 
     def search_by_category(self, category: str) -> List[Product]:
         """Search products by category."""
-        return [p for p in self._products.values() if p.category == category]
+        return filter_items(self._products, lambda p: p.category == category)
 
     def search_by_tag(self, tag: str) -> List[Product]:
         """Search products by tag."""
-        return [p for p in self._products.values() if tag in p.tags]
+        return filter_items(self._products, lambda p: tag in p.tags)
 
     def get_low_stock(self, threshold: int = 5) -> List[Product]:
         """Get products with stock below threshold."""
-        return [p for p in self._products.values() if p.stock < threshold]
+        return filter_items(self._products, lambda p: p.stock < threshold)
 
     def get_out_of_stock(self) -> List[Product]:
         """Get products that are out of stock."""
-        return [p for p in self._products.values() if p.stock == 0]
+        return filter_items(self._products, lambda p: p.stock == 0)
 
     def restock(self, name: str, quantity: int) -> None:
         """Restock a product."""

@@ -3,10 +3,16 @@
 from dataclasses import dataclass, field
 from typing import List, Optional
 
+from src.models.base import SerializableDataclass
+from src.utils.collections import UniqueList
+from src.utils.validators import validate_range
+
 
 @dataclass
-class Product:
+class Product(SerializableDataclass):
     """Product data model."""
+
+    _extra_dict_fields = {"discounted_price"}
 
     name: str
     price: float
@@ -23,7 +29,7 @@ class Product:
             raise ValueError("Price cannot be negative")
         if self.stock < 0:
             raise ValueError("Stock cannot be negative")
-        if not 0 <= self.discount_percent <= 100:
+        if not validate_range(self.discount_percent, 0, 100):
             raise ValueError("Discount must be between 0 and 100")
 
     @property
@@ -52,29 +58,14 @@ class Product:
 
     def add_tag(self, tag: str) -> None:
         """Add a tag to the product."""
-        if tag not in self.tags:
-            self.tags.append(tag)
+        UniqueList.add(self.tags, tag)
 
     def remove_tag(self, tag: str) -> None:
         """Remove a tag from the product."""
-        if tag in self.tags:
-            self.tags.remove(tag)
+        UniqueList.remove(self.tags, tag)
 
     def apply_discount(self, percent: float) -> None:
         """Apply a discount percentage."""
-        if not 0 <= percent <= 100:
+        if not validate_range(percent, 0, 100):
             raise ValueError("Discount must be between 0 and 100")
         self.discount_percent = percent
-
-    def to_dict(self) -> dict:
-        """Convert product to dictionary representation."""
-        return {
-            "name": self.name,
-            "price": self.price,
-            "category": self.category,
-            "stock": self.stock,
-            "tags": self.tags,
-            "description": self.description,
-            "discount_percent": self.discount_percent,
-            "discounted_price": self.discounted_price,
-        }

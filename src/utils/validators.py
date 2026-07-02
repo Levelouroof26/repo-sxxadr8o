@@ -12,7 +12,7 @@ def is_valid_email(email: str) -> bool:
 
 def is_valid_url(url: str) -> bool:
     """Validate URL format."""
-    pattern = r"^https?://[^\s/$.?#].[^\s]*$"
+    pattern = r"^https?://[^\s/$.?#]+\.[^\s]{2,}$"
     return bool(re.match(pattern, url))
 
 
@@ -64,11 +64,17 @@ def is_valid_ip(ip: str) -> bool:
 
 
 def sanitize_string(text: str) -> str:
-    """Remove potentially dangerous characters from a string."""
-    dangerous_chars = ["<", ">", "&", '"', "'", "/"]
+    """Escape potentially dangerous characters using HTML entities."""
+    replacements = {
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#x27;",
+    }
     result = text
-    for char in dangerous_chars:
-        result = result.replace(char, "")
+    for char, entity in replacements.items():
+        result = result.replace(char, entity)
     return result
 
 

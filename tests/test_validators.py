@@ -127,26 +127,29 @@ class TestIsValidIp:
 
 
 class TestSanitizeString:
-    def test_removes_angle_brackets(self):
-        assert sanitize_string("<script>") == "script"
+    def test_escapes_angle_brackets(self):
+        assert sanitize_string("<script>") == "&lt;script&gt;"
 
-    def test_removes_ampersand(self):
-        assert sanitize_string("a&b") == "ab"
+    def test_escapes_ampersand(self):
+        assert sanitize_string("a&b") == "a&amp;b"
 
-    def test_removes_quotes(self):
-        assert sanitize_string('say "hello"') == "say hello"
+    def test_escapes_quotes(self):
+        assert sanitize_string('say "hello"') == "say &quot;hello&quot;"
 
-    def test_removes_single_quotes(self):
-        assert sanitize_string("it's") == "its"
+    def test_escapes_single_quotes(self):
+        assert sanitize_string("it's") == "it&#x27;s"
 
-    def test_removes_slash(self):
-        assert sanitize_string("path/to") == "pathto"
+    def test_preserves_slash(self):
+        assert sanitize_string("path/to") == "path/to"
 
     def test_clean_string_unchanged(self):
         assert sanitize_string("hello world") == "hello world"
 
     def test_empty_string(self):
         assert sanitize_string("") == ""
+
+    def test_escapes_all_dangerous_chars(self):
+        assert sanitize_string('<a href="x">&') == "&lt;a href=&quot;x&quot;&gt;&amp;"
 
 
 class TestValidateRange:
